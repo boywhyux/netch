@@ -57,7 +57,12 @@ public sealed partial class MainWindow : Window
         };
 
         ApplyTheme(Global.Settings.Theme);
-        RootGrid.ActualThemeChanged += (_, _) => UpdateCaptionButtons();
+        UpdateThemeToggleGlyph(Global.Settings.Theme);
+        RootGrid.ActualThemeChanged += (_, _) =>
+        {
+            UpdateCaptionButtons();
+            UpdateThemeToggleGlyph(Global.Settings.Theme);
+        };
         AppWindow.Closing += AppWindow_Closing;
 
         NavView.SelectedItem = NavView.MenuItems[0];
@@ -152,6 +157,26 @@ public sealed partial class MainWindow : Window
             _ => ElementTheme.Default
         };
         UpdateCaptionButtons();
+    }
+
+    private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        // 在深色/浅色之间切换；跟随系统时按当前实际主题落到明确的一档
+        var next = RootGrid.ActualTheme == ElementTheme.Dark ? AppTheme.Light : AppTheme.Dark;
+        var previous = Global.Settings.Theme;
+        Global.Settings.Theme = next;
+        Configuration.ApplyChangeAsync(() => Global.Settings.Theme = next, () => Global.Settings.Theme = previous).Forget();
+        App.ApplyTheme(next); // 走现有下发路径，同时刷新托盘与向导
+        UpdateThemeToggleGlyph(next);
+    }
+
+    private void UpdateThemeToggleGlyph(AppTheme theme)
+    {
+        // 跟随系统时按当前实际主题显示：深色时显示太阳图标（点按切到浅色），浅色时显示月亮图标
+        var effective = theme == AppTheme.System
+            ? RootGrid.ActualTheme == ElementTheme.Dark ? AppTheme.Dark : AppTheme.Light
+            : theme;
+        ThemeToggleIcon.Glyph = effective == AppTheme.Dark ? "\uE706" : "\uE708";
     }
 
     public void BringToFront()
