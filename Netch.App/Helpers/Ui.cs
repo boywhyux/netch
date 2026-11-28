@@ -28,9 +28,9 @@ internal static class Ui
 
     public static TextBlock Caption(string value) => Text(value, 13, secondary: true);
 
-    public static StackPanel Stack(params UIElement[] children) => Panel(Orientation.Vertical, 9, children);
+    public static StackPanel Stack(params UIElement[] children) => Panel(Orientation.Vertical, 12, children);
 
-    public static StackPanel Row(params UIElement[] children) => Panel(Orientation.Horizontal, 9, children);
+    public static StackPanel Row(params UIElement[] children) => Panel(Orientation.Horizontal, 12, children);
 
     private static StackPanel Panel(Orientation orientation, double spacing, UIElement[] children)
     {
@@ -40,7 +40,7 @@ internal static class Ui
         return panel;
     }
 
-    public static Border Card(UIElement child, double padding = 12) => new()
+    public static Border Card(UIElement child, double padding = 16) => new()
     {
         Child = child, Padding = new Thickness(padding),
         Style = Resource<Style>("NetchCard")
@@ -54,7 +54,7 @@ internal static class Ui
         return new Border
         {
             Child = text, Style = Resource<Style>("NetchPill"),
-            Padding = new Thickness(7, 1, 7, 1), VerticalAlignment = VerticalAlignment.Center
+            Padding = new Thickness(10, 2, 10, 2), VerticalAlignment = VerticalAlignment.Center
         };
     }
 
@@ -79,7 +79,7 @@ internal static class Ui
 
     public static Grid Body(params UIElement[] rows)
     {
-        var grid = new Grid { RowSpacing = 11 };
+        var grid = new Grid { RowSpacing = 14 };
         for (var i = 0; i < rows.Length; i++)
         {
             grid.RowDefinitions.Add(new RowDefinition { Height = i == rows.Length - 1 ? new GridLength(1, GridUnitType.Star) : GridLength.Auto });
@@ -95,7 +95,7 @@ internal static class Ui
         Children = { body }
     };
 
-    public static Grid Header(string title, params UIElement[] actions) => Split(Text(title, 24, strong: true), Row(actions));
+    public static Grid Header(string title, params UIElement[] actions) => Split(Text(title, 26, strong: true), Row(actions));
 
     public static FontIcon GlyphIcon(string glyph, double size = 14, Brush? foreground = null)
     {
@@ -314,7 +314,7 @@ internal static class Ui
 
     public static Border RowIndicator(double height) => new()
     {
-        Width = 3, Height = height, HorizontalAlignment = HorizontalAlignment.Left,
+        Width = 4, Height = height, HorizontalAlignment = HorizontalAlignment.Left,
         VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(-12, 0, 0, 0),
         Style = Resource<Style>("NetchRowIndicator"), IsHitTestVisible = false,
         Visibility = Visibility.Collapsed
@@ -377,6 +377,7 @@ internal static class Ui
             CloseButtonText = cancel ?? (confirm == null ? T("Close", "关闭") : T("Cancel", "取消")),
             DefaultButton = confirm == null ? ContentDialogButton.Close : ContentDialogButton.Primary
         };
+        dialog.CornerRadius = new CornerRadius(16);
         if (root.Size.Height > 0)
             dialog.Resources["ContentDialogMaxHeight"] = Math.Max(360, root.Size.Height - 40);
         if (contentMaxWidth.HasValue)
