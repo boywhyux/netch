@@ -142,7 +142,7 @@ public sealed partial class ScenesPage : Page, INotifyPropertyChanged
     #region Status card
 
     public Style PowerButtonStyle(State state) =>
-        (Style)Application.Current.Resources[state is State.Started or State.Starting ? "AccentButtonStyle" : "DefaultButtonStyle"];
+        (Style)Application.Current.Resources[state is State.Started or State.Starting ? "NetchPowerButtonActive" : "DefaultButtonStyle"];
 
     public bool CanUsePower(bool busy, bool hasScenes) => !busy && hasScenes;
 
