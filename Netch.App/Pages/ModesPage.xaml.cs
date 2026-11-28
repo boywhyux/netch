@@ -2,7 +2,7 @@ using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Navigation;
+using Microsoft.UI.Xaml.Navigation; using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.Windows.Storage.Pickers;
 using Netch.App.Helpers;
 using Netch.App.Services;
@@ -30,7 +30,7 @@ public sealed partial class ModesPage : Page
     private readonly Button _batchDeleteBtn;
     private readonly Border _updates;
     private readonly TextBlock _updateText = Text("");
-    private readonly UIElement _listContent;
+    private readonly UIElement _listContent; private readonly Border _editorDrawer; private readonly ContentControl _editorHost;
     private bool _loading;
     private bool _suppressSelectionChanged;
     private bool _inEditor;
@@ -132,7 +132,7 @@ public sealed partial class ModesPage : Page
                 Button(T("Routing rules", "路由规则"), () => OpenEditor(ModeType.TunMode), glyph: Icons.Add),
                 Button(T("Process mode", "进程模式"), () => OpenEditor(ModeType.ProcessMode), true, glyph: Icons.Add)),
             interior));
-        Content = _listContent;
+        _editorHost = new ContentControl(); var closeBtn = new Button { Content = new FontIcon { Glyph = "\uE711" }, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 12, 12, 0) }; closeBtn.Click += (_, _) => CloseEditor(false); _editorDrawer = new Border { Width = 480, HorizontalAlignment = HorizontalAlignment.Right, Background = Resource<Brush>("NetchSurface"), BorderBrush = Resource<Brush>("NetchStroke"), BorderThickness = new Thickness(1, 0, 0, 0), CornerRadius = new CornerRadius(16, 0, 0, 16), Visibility = Visibility.Collapsed, Translation = new System.Numerics.Vector3(480, 0, 0), Child = new Grid { Children = { _editorHost, closeBtn } } }; Content = new Grid { Children = { _listContent, _editorDrawer } };
         LoadGroups();
     }
 
@@ -172,7 +172,7 @@ public sealed partial class ModesPage : Page
         if (!_inEditor)
             return;
         _inEditor = false;
-        Content = _listContent;
+        _editorDrawer.Visibility = Visibility.Collapsed; _editorHost.Content = null;
         if (reload || _needsReload)
         {
             _needsReload = false;
@@ -442,7 +442,7 @@ public sealed partial class ModesPage : Page
         _ => T("Custom", "自定义")
     };
 
-    private void OpenSelected()
+    private void PlayEditorDrawer(bool open, Action? onDone = null) { var sb = new Storyboard(); var tx = new DoubleAnimation { From = open ? 480 : 0, To = open ? 0 : 480, Duration = TimeSpan.FromMilliseconds(220), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }; Storyboard.SetTarget(tx, _editorDrawer); Storyboard.SetTargetProperty(tx, "(UIElement.Translation).X"); var op = new DoubleAnimation { From = open ? 0 : 1, To = open ? 1 : 0, Duration = TimeSpan.FromMilliseconds(220), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } }; Storyboard.SetTarget(op, _editorDrawer); Storyboard.SetTargetProperty(op, "Opacity"); sb.Children.Add(tx); sb.Children.Add(op); if (onDone != null) sb.Completed += (_, _) => onDone(); sb.Begin(); } private void OpenSelected()
     {
         var item = _modes.SelectedItems.Count == 1
             ? _modes.SelectedItem as ListViewItem
@@ -457,10 +457,10 @@ public sealed partial class ModesPage : Page
     {
         _inEditor = true;
         _needsReload = false;
-        Content = new ModeEditor(type, mode, saved => ReturnToList(saved), template);
+        _editorHost.Content = new ModeEditor(type, mode, saved => CloseEditor(saved), template); _editorDrawer.Visibility = Visibility.Visible; PlayEditorDrawer(open: true);
     }
 
-    private void OpenDuplicate(Mode mode) => OpenEditor(mode.Type, null, mode);
+    private void CloseEditor(bool saved) { PlayEditorDrawer(open: false, onDone: () => { _editorDrawer.Visibility = Visibility.Collapsed; _editorHost.Content = null; ReturnToList(saved); }); } private void OpenDuplicate(Mode mode) => OpenEditor(mode.Type, null, mode);
 
     private async Task ImportAsync()
     {
