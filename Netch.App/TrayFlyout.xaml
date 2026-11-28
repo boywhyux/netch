@@ -15,9 +15,9 @@
         x:Name="Root"
         Width="320"
         HorizontalAlignment="Left"
-        Padding="14,14,14,12"
+        Padding="18,18,18,14"
         VerticalAlignment="Top"
-        RowSpacing="10">
+        RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -50,7 +50,7 @@
                 Padding="12,4"
                 AutomationProperties.Name="{h:Tr Text=Disconnect}"
                 Click="Disconnect_Click"
-                CornerRadius="14"
+                CornerRadius="10"
                 Style="{StaticResource AccentButtonStyle}"
                 Visibility="{x:Bind Session.IsRunning, Mode=OneWay}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -113,7 +113,7 @@
             <StackPanel
                 Grid.Column="0"
                 Orientation="Horizontal"
-                Spacing="4"
+                Spacing="6"
                 Visibility="{x:Bind Session.TrafficAvailable, Mode=OneWay}">
                 <FontIcon
                     FontSize="10"
@@ -131,7 +131,7 @@
                 Grid.Column="1"
                 HorizontalAlignment="Center"
                 Orientation="Horizontal"
-                Spacing="4"
+                Spacing="6"
                 Visibility="{x:Bind Session.TrafficAvailable, Mode=OneWay}">
                 <FontIcon
                     FontSize="10"
