@@ -24,7 +24,7 @@ public sealed partial class NodesPage : Page
     private readonly ListView _categories = Categories();
     private readonly ListView _nodes = new() { SelectionMode = ListViewSelectionMode.Multiple, Padding = new Thickness(0, 0, Ui.ScrollBarGutter, 0) };
     private readonly ObservableCollection<ListViewItem> _nodeRows = [];
-    private readonly Dictionary<Server, TextBlock> _delayLabels = [];
+    private readonly Dictionary<Server, TextBlock> _delayLabels = []; private readonly Dictionary<Server, Border> _delayBars = [];
     private readonly TextBox _filter = Input(T("Filter nodes", "筛选节点"), search: true);
     private readonly ContentControl _subscription = new() { HorizontalContentAlignment = HorizontalAlignment.Stretch };
     private readonly TextBlock _status = Caption("");
@@ -379,10 +379,10 @@ public sealed partial class NodesPage : Page
 
     private Grid BuildNodeHeaderStrip()
     {
-        var grid = CreateNodeRowGrid(new Thickness(44, 0, 12 + Ui.ScrollBarGutter, 0));
+        var grid = CreateNodeRowGrid(new Thickness(44, 0, 12 + Ui.ScrollBarGutter, 0)); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.Children.Add(SortableHeaderCol(T("Name", "名称"), 0, NodeSortField.Name));
         grid.Children.Add(SortableHeaderCol(T("Core", "核心"), 1, NodeSortField.Core));
-        grid.Children.Add(SortableHeaderCol(T("Latency", "延迟"), 3, NodeSortField.Delay, HorizontalAlignment.Right));
+        grid.Children.Add(SortableHeaderCol(T("Latency", "延迟"), 3, NodeSortField.Delay, HorizontalAlignment.Right)); var divider = new Border { Height = 1, Margin = new Thickness(0, 10, 0, 0), Background = Resource<Brush>("NetchStroke") }; Grid.SetRow(divider, 1); Grid.SetColumnSpan(divider, 4); grid.Children.Add(divider);
         return grid;
     }
 
@@ -464,7 +464,7 @@ public sealed partial class NodesPage : Page
         }
     }
 
-    private static void UpdateDelayLabel(Server server, TextBlock label)
+    private void UpdateDelayLabel(Server server, TextBlock label)
     {
         var text = server.Delay == DelayStatus.Untested ? "—" : Format.Delay(server.Delay);
         if (label.Text != text)
@@ -478,7 +478,7 @@ public sealed partial class NodesPage : Page
             _ => "NetchWarningText"
         });
         if (!ReferenceEquals(label.Style, style))
-            label.Style = style;
+            label.Style = style; if (_delayBars.TryGetValue(server, out var bar)) { var pending = server.Delay is DelayStatus.Untested or DelayStatus.Testing; var w = pending ? 12 : 64 * Math.Clamp(server.Delay / 300.0, 0.06, 1); if (bar.Width != w) bar.Width = w; var bk = Resource<Brush>(server.Delay switch { DelayStatus.Untested or DelayStatus.Testing => "TextFillColorSecondaryBrush", < 0 => "SystemFillColorCriticalBrush", < 200 => "SystemFillColorSuccessBrush", _ => "SystemFillColorCautionBrush" }); if (!ReferenceEquals(bar.Background, bk)) bar.Background = bk; }
     }
 
     private void RefreshCategories(Subscription? selectSubscription = null, string? selectImportedGroup = null, bool selectManual = false)
@@ -989,7 +989,7 @@ public sealed partial class NodesPage : Page
         _suppressSelectionChanged = true;
         try
         {
-            _delayLabels.Clear();
+            _delayLabels.Clear(); _delayBars.Clear();
             _nodeRows.Clear();
             foreach (var server in nodes)
             {
@@ -1016,11 +1016,11 @@ public sealed partial class NodesPage : Page
                 delay.FontFamily = new FontFamily("Consolas");
                 delay.TextAlignment = TextAlignment.Right;
                 delay.HorizontalAlignment = HorizontalAlignment.Stretch;
-                delay.VerticalAlignment = VerticalAlignment.Center;
-                UpdateDelayLabel(server, delay);
+                delay.VerticalAlignment = VerticalAlignment.Center; var delayBarFill = new Border { Height = 4, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left }; var delayBar = new Border { Width = 64, Height = 4, CornerRadius = new CornerRadius(2), Background = Resource<Brush>("NetchStroke"), HorizontalAlignment = HorizontalAlignment.Right, Child = delayBarFill };
+                var delayCol = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center }; delayCol.Children.Add(delay); delayCol.Children.Add(delayBar); _delayBars[server] = delayBarFill; UpdateDelayLabel(server, delay);
                 _delayLabels[server] = delay;
-                Grid.SetColumn(delay, 3);
-                rowGrid.Children.Add(delay);
+                Grid.SetColumn(delayCol, 3);
+                rowGrid.Children.Add(delayCol);
 
                 var item = new ListViewItem
                 {
