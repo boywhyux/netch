@@ -82,13 +82,16 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Height="48" Margin="6,2" Content="{h:Tr Text=Downloads}" Tag="Downloads">
+                    <NavigationViewItem.InfoBadge>
+                        <InfoBadge x:Name="DownloadBadge" Visibility="Collapsed" />
+                    </NavigationViewItem.InfoBadge>
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE896;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Height="48" Margin="6,2" Content="{h:Tr Text=Logs}" Tag="Logs">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7A6;" />
+                        <FontIcon Glyph="&#xE8FD;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
@@ -104,7 +107,10 @@
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>
-            <Frame x:Name="ContentFrame" CornerRadius="16,0,0,0" />
+            <NavigationView.PaneFooter>
+                <Border Height="9" />
+            </NavigationView.PaneFooter>
+            <Frame x:Name="ContentFrame" Background="{ThemeResource NetchPageBackground}" CornerRadius="16,0,0,0" />
         </NavigationView>
     </Grid>
 </Window>
