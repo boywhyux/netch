@@ -6,18 +6,18 @@
 
     <Grid
         x:Name="Root"
-        Height="54"
-        Padding="9,8"
+        Height="56"
+        Padding="12,10"
         Background="{ThemeResource ControlFillColorDefaultBrush}"
         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
         BorderThickness="1"
-        CornerRadius="6">
+        CornerRadius="10">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="Normal" />
                 <VisualState x:Name="Active">
                     <VisualState.Setters>
-                        <Setter Target="Root.Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                        <Setter Target="Root.Background" Value="{ThemeResource NetchAccentGradient}" />
                         <Setter Target="Root.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
                         <Setter Target="TileIcon.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                         <Setter Target="Title.Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
