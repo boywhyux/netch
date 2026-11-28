@@ -10,7 +10,7 @@
 
     <Page.Resources>
         <Style x:Key="StatValueStyle" BasedOn="{StaticResource BodyStrongTextBlockStyle}" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontSize" Value="16" />
             <Setter Property="HorizontalAlignment" Value="Right" />
         </Style>
         <Style x:Key="StatLabelStyle" BasedOn="{StaticResource CaptionTextBlockStyle}" TargetType="TextBlock">
@@ -60,12 +60,12 @@
                 </ItemContainer.ContextFlyout>
 
                 <Grid
-                    MinHeight="126"
-                    Padding="12,10"
+                    MinHeight="136"
+                    Padding="16,14"
                     Background="{ThemeResource NetchSurface}"
                     BorderBrush="{ThemeResource NetchStroke}"
                     BorderThickness="1"
-                    CornerRadius="8"
+                    CornerRadius="16"
                     RowSpacing="4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -74,11 +74,11 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
                     <Border
-                        Width="28"
-                        Height="28"
+                        Width="32"
+                        Height="32"
                         HorizontalAlignment="Left"
                         Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                        CornerRadius="6">
+                        CornerRadius="10">
                         <FontIcon
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
@@ -123,7 +123,7 @@
                                         <Border
                                             Padding="5,1"
                                             Background="{ThemeResource NetchUpdateFill}"
-                                            CornerRadius="4"
+                                            CornerRadius="8"
                                             Visibility="{x:Bind IsProcess}">
                                             <TextBlock
                                                 FontSize="11"
@@ -134,7 +134,7 @@
                                         <Border
                                             Padding="5,1"
                                             Background="{ThemeResource NetchSuccessFill}"
-                                            CornerRadius="4"
+                                            CornerRadius="8"
                                             Visibility="{x:Bind IsWebProxy}">
                                             <TextBlock
                                                 FontSize="11"
@@ -145,7 +145,7 @@
                                         <Border
                                             Padding="5,1"
                                             Background="{ThemeResource NetchWarningFill}"
-                                            CornerRadius="4"
+                                            CornerRadius="8"
                                             Visibility="{x:Bind IsTun}">
                                             <TextBlock
                                                 FontSize="11"
@@ -156,7 +156,7 @@
                                         <Border
                                             Padding="5,1"
                                             Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                            CornerRadius="4"
+                                            CornerRadius="8"
                                             Visibility="{x:Bind IsShare}">
                                             <TextBlock
                                                 FontSize="11"
@@ -209,10 +209,10 @@
                     </Grid>
                     <Border
                         Grid.RowSpan="4"
-                        Margin="-12,-10"
-                        BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                        Margin="-16,-14"
+                        BorderBrush="{ThemeResource NetchAccentGradient}"
                         BorderThickness="2"
-                        CornerRadius="8"
+                        CornerRadius="16"
                         IsHitTestVisible="False"
                         Visibility="{x:Bind IsActive, Mode=OneWay}" />
                 </Grid>
@@ -250,12 +250,12 @@
 
             <Grid
                 Grid.Row="1"
-                Padding="16,14"
+                Padding="20,18"
                 Background="{ThemeResource NetchSurface}"
                 BorderBrush="{ThemeResource NetchStroke}"
                 BorderThickness="1"
-                ColumnSpacing="16"
-                CornerRadius="8">
+                ColumnSpacing="20"
+                CornerRadius="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -263,12 +263,12 @@
                 </Grid.ColumnDefinitions>
 
                 <Button
-                    Width="66"
-                    Height="66"
+                    Width="72"
+                    Height="72"
                     Padding="0"
                     AutomationProperties.Name="{x:Bind PowerLabel(Session.State), Mode=OneWay}"
                     Click="PowerButton_Click"
-                    CornerRadius="33"
+                    CornerRadius="36"
                     IsEnabled="{x:Bind CanUsePower(Session.IsBusy, HasScenes), Mode=OneWay}"
                     Style="{x:Bind PowerButtonStyle(Session.State), Mode=OneWay}"
                     ToolTipService.ToolTip="{x:Bind PowerLabel(Session.State), Mode=OneWay}">
@@ -306,10 +306,10 @@
                     Visibility="{x:Bind Session.IsRunning, Mode=OneWay}">
                     <Polyline
                         x:Name="Sparkline"
-                        Width="94"
+                        Width="110"
                         Height="42"
                         VerticalAlignment="Center"
-                        Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                        Stroke="{ThemeResource NetchAccentGradient}"
                         StrokeLineJoin="Round"
                         StrokeThickness="2" />
                     <Button
@@ -342,7 +342,7 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Grid.Row="2" Margin="0,12,0,0">
+            <Grid Grid.Row="2" Margin="0,16,0,0">
                 <TextBlock
                     VerticalAlignment="Center"
                     Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -378,10 +378,10 @@
                     <UniformGridLayout
                         ItemsStretch="Fill"
                         MaximumRowsOrColumns="3"
-                        MinColumnSpacing="10"
-                        MinItemHeight="127"
+                        MinColumnSpacing="14"
+                        MinItemHeight="136"
                         MinItemWidth="200"
-                        MinRowSpacing="11" />
+                        MinRowSpacing="14" />
                 </ItemsView.Layout>
             </ItemsView>
         </Grid>
@@ -397,11 +397,11 @@
                 Spacing="9.5">
                 <Border
                     x:Name="EmptyIcon"
-                    Width="71"
-                    Height="71"
+                    Width="80"
+                    Height="80"
                     HorizontalAlignment="Center"
                     Background="{ThemeResource NetchUpdateFill}"
-                    CornerRadius="18">
+                    CornerRadius="24">
                     <FontIcon
                         FontSize="28"
                         Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
@@ -430,7 +430,7 @@
                     Margin="0,7,0,0"
                     HorizontalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="9.5">
+                    Spacing="12">
                     <Button Height="29" MinHeight="0" Padding="13,0" FontSize="13.5"
                             AutomationProperties.Name="{h:Tr Text='New scene'}"
                             Visibility="{x:Bind HasNodes, Mode=OneWay}"
