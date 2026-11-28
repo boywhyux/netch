@@ -821,7 +821,7 @@ public sealed partial class DownloadsPage : Page
 
     private StackPanel ProgressView()
     {
-        _progress = new ProgressBar { Minimum = 0, Maximum = 100, Width = 165, Height = 5 };
+        _progress = new ProgressBar { Minimum = 0, Maximum = 100, Width = 200, Height = 6 };
         _progressLabel = Caption("");
         _progressLabel.FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas");
         UpdateProgress();
