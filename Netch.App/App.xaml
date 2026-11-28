@@ -63,7 +63,7 @@
                     <SolidColorBrush x:Key="NetchUpdateFill" Color="#12263F" />
                     <SolidColorBrush x:Key="NetchSuccessFill" Color="#0F2B1E" />
                     <SolidColorBrush x:Key="NetchModifiedFill" Color="#331A24" />
-                    <SolidColorBrush x:Key="NetchInfoStroke" Color="#1D3A4F" />
+                    <SolidColorBrush x:Key="NetchInfoStroke" Color="#1E3A5F" />
                     <SolidColorBrush x:Key="NetchWarningFill" Color="#33270F" />
                     <SolidColorBrush x:Key="NetchWarningStroke" Color="#57451A" />
                     <SolidColorBrush x:Key="TrayMenuBackground" Color="#2C2C2C" />
@@ -135,22 +135,22 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Border Padding="6,1" CornerRadius="4" VerticalAlignment="Center"
-                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}">
                         <TextBlock Text="{Binding GroupName}" FontSize="11.5" MaxWidth="116"
-                            TextTrimming="CharacterEllipsis"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                  TextTrimming="CharacterEllipsis"
+                                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </Border>
                     <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
-                        TextTrimming="CharacterEllipsis" />
+                              TextTrimming="CharacterEllipsis" />
                     <Grid Grid.Column="2" VerticalAlignment="Center">
                         <TextBlock FontFamily="Consolas" Text="{Binding DelayText}"
-                            Visibility="{Binding FastDelay}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                                  Visibility="{Binding FastDelay}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                         <TextBlock FontFamily="Consolas" Text="{Binding DelayText}"
-                            Visibility="{Binding SlowDelay}" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                                  Visibility="{Binding SlowDelay}" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                         <TextBlock FontFamily="Consolas" Text="{Binding DelayText}"
-                            Visibility="{Binding Timeout}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                  Visibility="{Binding Timeout}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                         <TextBlock FontFamily="Consolas" Text="{Binding PendingDelayText}"
-                            Visibility="{Binding PendingDelay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                  Visibility="{Binding PendingDelay}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </Grid>
                 </Grid>
             </DataTemplate>
@@ -286,7 +286,6 @@
                 <Setter Property="Background" Value="{ThemeResource NetchAccentGradientVertical}" />
                 <Setter Property="CornerRadius" Value="2" />
             </Style>
-
             <Style x:Key="NetchInlineButton" TargetType="Button">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
@@ -299,44 +298,35 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
             </Style>
-
             <Style x:Key="NetchActiveRow" TargetType="Border">
                 <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
             </Style>
-
             <Style x:Key="NetchPill" TargetType="Border">
                 <Setter Property="CornerRadius" Value="10" />
                 <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
             </Style>
-
             <Style x:Key="NetchUpdatedPill" TargetType="Border" BasedOn="{StaticResource NetchPill}">
                 <Setter Property="Background" Value="{ThemeResource NetchUpdateFill}" />
             </Style>
-
             <Style x:Key="NetchModifiedPill" TargetType="Border" BasedOn="{StaticResource NetchPill}">
                 <Setter Property="Background" Value="{ThemeResource NetchModifiedFill}" />
             </Style>
-
             <Style x:Key="NetchUpdateNotice" TargetType="Border" BasedOn="{StaticResource NetchCard}">
                 <Setter Property="Background" Value="{ThemeResource NetchUpdateFill}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource NetchInfoStroke}" />
                 <Setter Property="CornerRadius" Value="12" />
             </Style>
-
             <Style x:Key="NetchAccentText" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
             </Style>
-
             <Style x:Key="NetchLogItem" TargetType="ListViewItem">
                 <Setter Property="MinHeight" Value="28" />
                 <Setter Property="Padding" Value="12,4" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
-
             <Style x:Key="NetchDangerMenuItem" TargetType="MenuFlyoutItem">
                 <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
             </Style>
-
             <Style x:Key="NetchSettingRowButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="BorderBrush" Value="Transparent" />
@@ -348,7 +338,6 @@
                 <Setter Property="MinHeight" Value="48" />
                 <Setter Property="Padding" Value="11,6" />
             </Style>
-
             <Style x:Key="NetchDangerButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource SystemFillColorCriticalBrush}" />
