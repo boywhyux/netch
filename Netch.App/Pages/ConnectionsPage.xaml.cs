@@ -671,7 +671,7 @@ public sealed partial class ConnectionsPage : Page
         _logsPane.Visibility = Visibility.Collapsed;
 
         // Right Inspector drawer
-        _inspectorTitle = Text(T("Inspector", "详情检查器"), 15, strong: true);
+        _inspectorTitle = Text(T("Inspector", "详情检查器"), 16, strong: true);
         _inspectorFields = new StackPanel { Spacing = 8 };
         _inspectorScroll = Scroll(_inspectorFields);
         _inspectorActions = new StackPanel { Spacing = 6 };
@@ -695,7 +695,7 @@ public sealed partial class ConnectionsPage : Page
         Grid.SetRow((FrameworkElement)inspectorBody.Children[1], 1);
         Grid.SetRow((FrameworkElement)inspectorBody.Children[2], 2);
 
-        _inspectorCard = Card(inspectorBody, 12);
+        _inspectorCard = Card(inspectorBody, 16);
         _inspectorCard.Width = 288;
         _inspectorCard.Margin = new Thickness(8, 0, 0, 0);
         _inspectorCard.Visibility = Visibility.Collapsed;
