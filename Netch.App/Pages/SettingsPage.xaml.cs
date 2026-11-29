@@ -930,8 +930,10 @@ public sealed partial class SettingsPage : Page
             list.Children.Add(rows[i]);
         }
         var heading = Text(title, 12.5, strong: true, secondary: true);
-        heading.Margin = new Thickness(2, 0, 0, 6);
-        return new StackPanel { Spacing = 0, Children = { heading, Card(list, 0) } };
+        heading.Margin = new Thickness(0, 16, 0, 10);
+        var card = Card(list, 0);
+        card.Padding = new Thickness(16, 12, 16, 12);
+        return new StackPanel { Spacing = 0, Children = { heading, card } };
     }
 
     private static (UIElement Row, Action<bool> SetVisible) OptionalRow(UIElement row)
