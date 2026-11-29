@@ -1,3 +1,4 @@
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.UI.Dispatching;
 using Microsoft.Win32;
@@ -20,6 +21,7 @@ public sealed partial class Session : ObservableObject
     public static Session Current { get; } = new();
 
     private readonly Queue<double> _rateHistory = new(Enumerable.Repeat(0d, RateHistoryLength));
+    private readonly Queue<int?> _latencyHistory = new(Enumerable.Repeat<int?>(null, RateHistoryLength));
     private DispatcherQueue _dispatcher = null!;
     private DispatcherQueueTimer _clock = null!;
     private CancellationTokenSource? _probeCts;
@@ -78,6 +80,9 @@ public sealed partial class Session : ObservableObject
 
     /// <summary>Bytes per second over the last <see cref="RateHistoryLength" /> seconds, oldest first.</summary>
     public IReadOnlyCollection<double> RateHistory => _rateHistory;
+
+    /// <summary>Latency in ms over the last <see cref="RateHistoryLength" /> seconds, oldest first; null when unmeasured.</summary>
+    public IReadOnlyCollection<int?> LatencyHistory => _latencyHistory;
 
     public bool IsIdle => State is State.Waiting or State.Stopped;
 
@@ -370,6 +375,10 @@ public sealed partial class Session : ObservableObject
         for (var i = 0; i < RateHistoryLength; i++)
             _rateHistory.Enqueue(0);
         OnPropertyChanged(nameof(RateHistory));
+        _latencyHistory.Clear();
+        for (var i = 0; i < RateHistoryLength; i++)
+            _latencyHistory.Enqueue(null);
+        OnPropertyChanged(nameof(LatencyHistory));
     }
 
     private void OnTrafficUpdated(ulong downloaded, ulong uploaded)
@@ -394,7 +403,12 @@ public sealed partial class Session : ObservableObject
         {
             var latency = await MainController.HttpConnectAsync(token);
             if (!token.IsCancellationRequested)
+            {
                 Latency = latency;
+                _latencyHistory.Dequeue();
+                _latencyHistory.Enqueue(latency);
+                OnPropertyChanged(nameof(LatencyHistory));
+            }
         }
         finally
         {
@@ -442,8 +456,15 @@ public sealed partial class Session : ObservableObject
                 if (Global.Settings.StartedPingInterval >= 0)
                 {
                     var previous = server.Delay;
-                    if (await server.PingAsync(token) != previous)
+                    var delay = await server.PingAsync(token);
+                    if (delay != previous)
                         AppEvents.RaiseNodeDelaysChanged();
+                    Current._dispatcher.TryEnqueue(() =>
+                    {
+                        Current._latencyHistory.Dequeue();
+                        Current._latencyHistory.Enqueue(delay >= 0 ? delay : null);
+                        Current.OnPropertyChanged(nameof(LatencyHistory));
+                    });
                     await Task.Delay(Math.Max(1, Global.Settings.StartedPingInterval) * 1000, token);
                 }
                 else
