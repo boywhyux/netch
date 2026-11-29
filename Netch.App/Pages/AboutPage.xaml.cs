@@ -75,8 +75,8 @@ public sealed partial class AboutPage : Page
             VerticalAlignment = VerticalAlignment.Center };
         var check = new HyperlinkButton { Content = T("Check for updates", "检查更新"), Padding = new Thickness(2, 0, 2, 0), Height = 30, MinHeight = 0 };
         check.Click += (_, _) => App.MainWindow?.Navigate("Downloads", "check");
-        var links = Center(Row(Link("GitHub", UpdateChecker.ProjectUrl), Link(T("Telegram group", "Telegram 群组"), "https://t.me/netch_group"),
-            Link(T("Report an issue", "问题反馈"), UpdateChecker.ProjectUrl + "/issues"), Link(T("FAQ", "常见问题"), UpdateChecker.ProjectUrl + "/wiki")));
+        var links = Stack(Center(Row(Link("GitHub", UpdateChecker.ProjectUrl), Link(T("Telegram group", "Telegram 群组"), "https://t.me/netch_group"))), Center(Row(
+            Link(T("Report an issue", "问题反馈"), UpdateChecker.ProjectUrl + "/issues"), Link(T("FAQ", "常见问题"), UpdateChecker.ProjectUrl + "/wiki"))));
         links.Margin = new Thickness(0, 7, 0, 0);
         var heading = Stack(logo, Center(Text("Netch", 26, true)),
             Center(Row(version, Caption(RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant() + " · " +
@@ -93,7 +93,7 @@ public sealed partial class AboutPage : Page
         reopen.MinHeight = 0;
         reopen.Padding = new Thickness(7, 4, 7, 4);
         var footer = Center(Row(reopen, Caption("·  © Netch contributors")));
-        var cards = TwoColumns(Card(diag, 14), Card(credits, 14), new GridLength(1, GridUnitType.Star));
+        var cards = TwoColumns(Card(diag, 16), Card(credits, 16), new GridLength(1, GridUnitType.Star));
         var layout = Body(heading, cards, new Border(), footer);
         layout.RowDefinitions[2].Height = new GridLength(1, GridUnitType.Star);
         layout.RowDefinitions[3].Height = GridLength.Auto;
