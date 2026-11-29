@@ -211,7 +211,7 @@ public sealed partial class DownloadsPage : Page
                 Height = 30, Padding = new Thickness(12, 0, 12, 0), Child = Caption(T("Cores", "核心"))
             } }
         };
-        foreach (var core in Downloads.Cores)
+        rows.Spacing = 9.5; foreach (var core in Downloads.Cores)
         {
             var current = Downloads.Installed.GetValueOrDefault(core) ?? "";
             var versions = Downloads.Versions.GetValueOrDefault(core)?.Where(choice => !choice.Prerelease ||
@@ -228,7 +228,7 @@ public sealed partial class DownloadsPage : Page
                 (core.Repo.Length == 0 ? "https://www.wintun.net/" : $"https://github.com/{core.Repo}/releases"))));
             var version = Caption(current.Length == 0 ? T("Not installed", "未安装") : current);
             version.FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas");
-            var detail = Row(version);
+            StackPanel? progress = null; var detail = Row(); detail.HorizontalAlignment = HorizontalAlignment.Right;
             if (update != null)
             {
                 if (current.Length > 0)
@@ -243,7 +243,7 @@ public sealed partial class DownloadsPage : Page
                     detail.Children.Add(delta);
                 }
                 var button = AsyncButton(current.Length == 0 ? T("Download", "下载") : T("Update", "更新"),
-                    () => Downloads.InstallAsync(core, update));
+                    () => Downloads.InstallAsync(core, update), true);
                 button.IsEnabled = canUpdate;
                 detail.Children.Add(button);
             }
@@ -261,7 +261,7 @@ public sealed partial class DownloadsPage : Page
             detail.Children.Add(more);
             if (transfer?.Core == core)
             {
-                detail = Row(ProgressView(), PauseButton(transfer));
+                progress = ProgressView(); detail = Row(PauseButton(transfer)); detail.HorizontalAlignment = HorizontalAlignment.Right;
             }
             var role = core.Name switch
             {
@@ -272,12 +272,7 @@ public sealed partial class DownloadsPage : Page
                 "WinTUN" => T("Driver", "驱动"),
                 _ => T("Share mode", "共享模式")
             };
-            var row = Split(Row(Text(core.Name, strong: true), Pill(role)), detail);
-            var surface = new Border
-            {
-                Height = transfer?.Core == core ? 44 : 45, Padding = new Thickness(12, 0, 12, 0),
-                CornerRadius = new CornerRadius(6), Child = row
-            };
+            var pill = Pill(role); pill.HorizontalAlignment = HorizontalAlignment.Right; version.HorizontalAlignment = HorizontalAlignment.Right; var meta = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Right, Children = { version, pill } }; var top = Split(Text(core.Name, 15, strong: true), meta); var row = new StackPanel { Spacing = 8, Children = { top, detail } }; if (progress != null) row.Children.Add(progress); var surface = Card(row); surface.Padding = new Thickness(13, 8, 13, 8);
             if (inUse)
                 ToolTipService.SetToolTip(row, T("In use", "使用中"));
             if (transfer?.Core == core)
@@ -345,8 +340,8 @@ public sealed partial class DownloadsPage : Page
         }
         var app = Card(Split(Row(new Image { Width = 35, Height = 35, Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri("ms-appx:///Assets/Netch.png")) }, appMeta), appButtons));
         app.Padding = new Thickness(13, 7, 13, 7);
-        var listCard = Card(Scroll(rows), 2);
-        var layout = running.Length == 0 ? Body(app, listCard) : Body(reconnect, app, listCard);
+        var list = Scroll(rows);
+        var layout = running.Length == 0 ? Body(app, list) : Body(reconnect, app, list);
         layout.RowSpacing = 9.5;
         return layout;
     }
@@ -821,7 +816,7 @@ public sealed partial class DownloadsPage : Page
 
     private StackPanel ProgressView()
     {
-        _progress = new ProgressBar { Minimum = 0, Maximum = 100, Width = 200, Height = 6 };
+        _progress = new ProgressBar { Minimum = 0, Maximum = 100, Height = 6, HorizontalAlignment = HorizontalAlignment.Stretch };
         _progressLabel = Caption("");
         _progressLabel.FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas");
         UpdateProgress();
