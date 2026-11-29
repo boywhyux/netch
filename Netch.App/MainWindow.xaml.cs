@@ -39,8 +39,6 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        if (!Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
-            RootGrid.Style = Ui.Resource<Style>("NetchShellFallback");
         _hwnd = new HWND(Win32Interop.GetWindowFromWindowId(AppWindow.Id));
 
         ExtendsContentIntoTitleBar = true;
