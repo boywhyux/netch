@@ -61,7 +61,7 @@
         </Style>
     </ContentDialog.CloseButtonStyle>
 
-    <StackPanel Width="422" Spacing="12">
+    <StackPanel Width="422" Spacing="12" Padding="16">
         <InfoBar x:Name="SaveError" IsClosable="False" Severity="Error" Visibility="Collapsed" />
         <Grid ColumnSpacing="12">
             <Grid.ColumnDefinitions>
@@ -95,7 +95,7 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
-            <StackPanel Grid.Column="1" Spacing="4">
+            <StackPanel Grid.Column="1" Spacing="6">
                 <TextBlock Style="{StaticResource SceneFieldLabel}" Text="{h:Tr Text=Name}" />
                 <TextBox
                     x:Name="SceneNameInput" Height="35"
@@ -105,7 +105,7 @@
             </StackPanel>
         </Grid>
 
-        <StackPanel Spacing="4">
+        <StackPanel Spacing="6">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -191,7 +191,7 @@
                                                 AutomationProperties.Name="{x:Bind AutomationLabel, Mode=OneWay}"
                                                 ColumnSpacing="8"
                                                 Opacity="{x:Bind RowOpacity, Mode=OneWay}"
-                                                ToolTipService.ToolTip="{x:Bind DisabledReason, Mode=OneWay}">
+                                                ToolTipService.ToolTip="{x:Bind DisabledReason, Mode=OneWay}" Padding="14,6">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
@@ -498,7 +498,7 @@
             </Border>
         </StackPanel>
 
-        <StackPanel Spacing="4" Margin="0,1,0,0">
+        <StackPanel Spacing="6" Margin="0,1,0,0">
             <TextBlock Style="{StaticResource SceneFieldLabel}" Text="{h:Tr Text=Node}" />
             <Button
                 x:Name="NodeSelector"
@@ -614,7 +614,7 @@
                                 </ListView.GroupStyle>
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="vm:NodeOption">
-                                        <Grid ColumnSpacing="8">
+                                        <Grid ColumnSpacing="8" Padding="14,6">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
@@ -679,7 +679,7 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <StackPanel Spacing="4">
+            <StackPanel Spacing="6">
                 <TextBlock Style="{StaticResource SceneFieldLabel}" Text="{h:Tr Text='Global hotkey'}" />
                 <TextBox
                     x:Name="HotkeyInput" Height="35"
@@ -689,7 +689,7 @@
                     PreviewKeyDown="HotkeyBox_PreviewKeyDown"
                     Text="{x:Bind FormatHotkey(ViewModel.Hotkey), Mode=OneWay}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="3">
+            <StackPanel Grid.Column="1" Spacing="6">
                 <TextBlock Style="{StaticResource SceneFieldLabel}" Text="{h:Tr Text=Tray}" />
                 <Border
                     x:Name="PinField" MinHeight="38" Padding="10,0"
