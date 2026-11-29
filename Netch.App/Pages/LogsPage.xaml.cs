@@ -69,7 +69,7 @@ public sealed partial class LogsPage : Page
                 </Grid>
             </DataTemplate>
             """);
-        _list.ItemContainerStyle = Resource<Style>("NetchLogItem");
+        _list.ItemContainerStyle = Resource<Style>("NetchLogRow");
         _filter.TextChanged += (_, _) => Filter();
         _source.SelectionChanged += (_, _) => Filter();
         _severity.SelectionChanged += (_, _) => Filter();
@@ -89,7 +89,7 @@ public sealed partial class LogsPage : Page
         var terminal = Card(surface, 4);
         terminal.Padding = new Thickness(4, 8, 4, 4);
         terminal.Margin = new Thickness(0, 6, 0, -16);
-        terminal.CornerRadius = new CornerRadius(8, 8, 0, 0);
+        terminal.CornerRadius = new CornerRadius(16, 16, 0, 0);
 
         Content = Ui.Page(Body(Header(T("Logs", "日志"), _follow, clearButton,
             Button(T("Copy", "复制"), () =>
