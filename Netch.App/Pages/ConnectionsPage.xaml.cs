@@ -470,7 +470,7 @@ public sealed partial class ConnectionsPage : Page
             SingleSelectionFollowsFocus = false,
             ShowsScrollingPlaceholders = false,
             ItemsSource = _connRows,
-            ItemContainerStyle = Resource<Style>("NetchLogItem"),
+            ItemContainerStyle = Resource<Style>("NetchCompactRow"),
             ItemContainerTransitions = new TransitionCollection(),
             Transitions = new TransitionCollection(),
             Padding = new Thickness(0, 0, ScrollBarGutter, 0)
@@ -672,7 +672,7 @@ public sealed partial class ConnectionsPage : Page
 
         // Right Inspector drawer
         _inspectorTitle = Text(T("Inspector", "详情检查器"), 16, strong: true);
-        _inspectorFields = new StackPanel { Spacing = 8 };
+        _inspectorFields = new StackPanel { Spacing = 10 };
         _inspectorScroll = Scroll(_inspectorFields);
         _inspectorActions = new StackPanel { Spacing = 6 };
         var inspectorCloseBtn = IconButton(Icons.CloseWindow, T("Close inspector", "关闭检查器"), CollapseInspector, iconSize: 12);
