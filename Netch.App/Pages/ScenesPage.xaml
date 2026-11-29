@@ -304,14 +304,25 @@
                     Orientation="Horizontal"
                     Spacing="10"
                     Visibility="{x:Bind Session.IsRunning, Mode=OneWay}">
-                    <Polyline
-                        x:Name="Sparkline"
-                        Width="110"
-                        Height="42"
-                        VerticalAlignment="Center"
-                        Stroke="{ThemeResource NetchAccentGradient}"
-                        StrokeLineJoin="Round"
-                        StrokeThickness="2" />
+                    <Grid
+                        Width="160"
+                        Height="48"
+                        VerticalAlignment="Center">
+                        <Polyline
+                            x:Name="Sparkline"
+                            Width="160"
+                            Height="48"
+                            Stroke="{ThemeResource TextFillColorSecondaryBrush}"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+                        <Polyline
+                            x:Name="LatencySparkline"
+                            Width="160"
+                            Height="48"
+                            Stroke="{ThemeResource NetchAccentGradient}"
+                            StrokeLineJoin="Round"
+                            StrokeThickness="2" />
+                    </Grid>
                     <Button
                         Click="Latency_Click"
                         AutomationProperties.Name="{h:Tr Text='Retest latency'}"
@@ -322,22 +333,13 @@
                             <TextBlock Style="{StaticResource StatLabelStyle}" Text="{h:Tr Text=Latency}" />
                         </StackPanel>
                     </Button>
-                    <Button
-                        Click="Nat_Click"
-                        AutomationProperties.Name="{h:Tr Text='Retest NAT'}"
-                        Style="{StaticResource StatButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind NatTip(Session.NatResult), Mode=OneWay}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource StatValueStyle}" Text="{x:Bind NatText(Session.NatResult, Session.NatTesting), Mode=OneWay}" />
-                            <TextBlock Style="{StaticResource StatLabelStyle}" Text="NAT" />
-                        </StackPanel>
-                    </Button>
                     <StackPanel Padding="6,2" Visibility="{x:Bind Session.TrafficAvailable, Mode=OneWay}">
                         <TextBlock Style="{StaticResource StatValueStyle}" Text="{x:Bind h:Format.Rate(Session.BytesPerSecond), Mode=OneWay}" />
-                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Spacing="4">
-                            <FontIcon FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Glyph="&#xE896;" />
-                            <TextBlock Style="{StaticResource StatLabelStyle}" Text="{x:Bind TotalText(Session.TotalBytes), Mode=OneWay}" />
-                        </StackPanel>
+                        <TextBlock Style="{StaticResource StatLabelStyle}" Text="{h:Tr Text=Rate}" />
+                    </StackPanel>
+                    <StackPanel Padding="6,2" Visibility="{x:Bind Session.TrafficAvailable, Mode=OneWay}">
+                        <TextBlock Style="{StaticResource StatValueStyle}" Text="{x:Bind TotalText(Session.TotalBytes), Mode=OneWay}" />
+                        <TextBlock Style="{StaticResource StatLabelStyle}" Text="{h:Tr Text=Total}" />
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -378,10 +380,10 @@
                     <UniformGridLayout
                         ItemsStretch="Fill"
                         MaximumRowsOrColumns="3"
-                        MinColumnSpacing="14"
-                        MinItemHeight="136"
-                        MinItemWidth="200"
-                        MinRowSpacing="14" />
+                        MinColumnSpacing="16"
+                        MinItemHeight="148"
+                        MinItemWidth="220"
+                        MinRowSpacing="16" />
                 </ItemsView.Layout>
             </ItemsView>
         </Grid>
