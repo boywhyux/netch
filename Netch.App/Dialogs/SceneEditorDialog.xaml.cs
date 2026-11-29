@@ -48,9 +48,9 @@ public sealed partial class SceneEditorDialog : ContentDialog
             GetTemplateChild("SmokeLayerBackground") is Rectangle smoke)
             smoke.Fill = new SolidColorBrush(Windows.UI.Color.FromArgb(128, 0, 0, 0));
         if (GetTemplateChild("ContentScrollViewer") is ScrollViewer { Content: Grid body })
-            body.Padding = new Thickness(24, 23, 24, 21);
+            body.Padding = new Thickness(16);
         if (GetTemplateChild("CommandSpace") is Grid footer)
-            footer.Padding = new Thickness(24, 15, 24, 15);
+            footer.Padding = new Thickness(16);
         if (GetTemplateChild("PrimaryButton") is Button primary)
             primary.Height = 34;
     }
