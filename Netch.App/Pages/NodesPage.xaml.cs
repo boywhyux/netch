@@ -148,7 +148,7 @@ public sealed partial class NodesPage : Page
 
         Content = Ui.Page(Body(Header(T("Nodes", "节点"), import, _updateAll, addSubscription, add),
             TwoColumns(_categories, Body(topSection, listCard), new GridLength(165))));
-        _nodes.ItemContainerStyle = Resource<Style>("NetchSelectableRow");
+        _nodes.ItemContainerStyle = Resource<Style>("NetchCompactRow");
         _nodes.ItemsSource = _nodeRows;
         _status.Visibility = Visibility.Collapsed;
         _status.RegisterPropertyChangedCallback(TextBlock.TextProperty,
@@ -373,7 +373,7 @@ public sealed partial class NodesPage : Page
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1.35, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(0.75, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(66) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(72) }); grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(36) });
         return grid;
     }
 
@@ -382,7 +382,7 @@ public sealed partial class NodesPage : Page
         var grid = CreateNodeRowGrid(new Thickness(44, 0, 12 + Ui.ScrollBarGutter, 0)); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto }); grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.Children.Add(SortableHeaderCol(T("Name", "名称"), 0, NodeSortField.Name));
         grid.Children.Add(SortableHeaderCol(T("Core", "核心"), 1, NodeSortField.Core));
-        grid.Children.Add(SortableHeaderCol(T("Latency", "延迟"), 3, NodeSortField.Delay, HorizontalAlignment.Right)); var divider = new Border { Height = 1, Margin = new Thickness(0, 10, 0, 0), Background = Resource<Brush>("NetchStroke") }; Grid.SetRow(divider, 1); Grid.SetColumnSpan(divider, 4); grid.Children.Add(divider);
+        grid.Children.Add(SortableHeaderCol(T("Latency", "延迟"), 3, NodeSortField.Delay, HorizontalAlignment.Right)); var divider = new Border { Height = 1, Margin = new Thickness(0, 10, 0, 0), Background = Resource<Brush>("NetchStroke") }; Grid.SetRow(divider, 1); Grid.SetColumnSpan(divider, 5); grid.Children.Add(divider);
         return grid;
     }
 
@@ -1020,7 +1020,7 @@ public sealed partial class NodesPage : Page
                 var delayCol = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Center }; delayCol.Children.Add(delay); delayCol.Children.Add(delayBar); _delayBars[server] = delayBarFill; UpdateDelayLabel(server, delay);
                 _delayLabels[server] = delay;
                 Grid.SetColumn(delayCol, 3);
-                rowGrid.Children.Add(delayCol);
+                rowGrid.Children.Add(delayCol); var testBtn = IconButton(Icons.Refresh, T("Test latency", "测速"), () => DelayTestHelper.PerformTestAsync([server], true).Forget(), style: Resource<Style>("NetchInlineButton")); testBtn.IsEnabled = server.ConfigType != EConfigType.ExternalCli; testBtn.HorizontalAlignment = HorizontalAlignment.Right; Grid.SetColumn(testBtn, 4); rowGrid.Children.Add(testBtn);
 
                 var item = new ListViewItem
                 {
