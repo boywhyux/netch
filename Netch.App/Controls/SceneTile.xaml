@@ -11,7 +11,7 @@
         Background="{ThemeResource ControlFillColorDefaultBrush}"
         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
         BorderThickness="1"
-        CornerRadius="10">
+        CornerRadius="12">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
                 <VisualState x:Name="Normal" />
