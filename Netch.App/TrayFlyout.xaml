@@ -15,7 +15,7 @@
         x:Name="Root"
         Width="320"
         HorizontalAlignment="Left"
-        Padding="18,18,18,14"
+        Padding="16"
         VerticalAlignment="Top"
         RowSpacing="12">
         <Grid.RowDefinitions>
