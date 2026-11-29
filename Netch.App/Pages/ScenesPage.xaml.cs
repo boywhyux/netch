@@ -66,63 +66,53 @@ public sealed partial class ScenesPage : Page, INotifyPropertyChanged
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        LoadCards();
-        DrawSparkline();
+        base.OnNavigatedTo(e);
         Session.PropertyChanged += Session_PropertyChanged;
-        Tray.PropertyChanged += Tray_PropertyChanged;
-        AppEvents.SubscriptionChanged += RefreshSubscriptionCards;
-        UpdateAlerts();
-        Downloads.Changed += UpdateRulesNotice;
+        SceneService.Changed += SceneService_Changed;
+        Configuration.Saved += Configuration_Saved;
+        ConnectionTrackerService.Instance.HotRulesChanged += (_, _) => DispatcherQueue.TryEnqueue(LoadCards);
+        AppEvents.NodeDelaysChanged += (_, _) => DispatcherQueue.TryEnqueue(RefreshCards);
+        AppEvents.NodesChanged += (_, _) => DispatcherQueue.TryEnqueue(UpdateRulesNotice);
+        LoadCards();
+        UpdateEmptyActions();
         UpdateRulesNotice();
+        DrawSparkline();
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
+        base.OnNavigatedFrom(e);
         Session.PropertyChanged -= Session_PropertyChanged;
-        Tray.PropertyChanged -= Tray_PropertyChanged;
-        AppEvents.SubscriptionChanged -= RefreshSubscriptionCards;
-        Downloads.Changed -= UpdateRulesNotice;
+        SceneService.Changed -= SceneService_Changed;
+        Configuration.Saved -= Configuration_Saved;
     }
 
-    /// <summary>Rebuilds the wall after scenes were added, removed or edited.</summary>
-    private void LoadCards()
-    {
-        Tray.RegisterHotkeys();
-        Cards.Clear();
-        var scenes = SceneService.Scenes.AsEnumerable();
-        if (SortByRecent.IsChecked == true)
-            scenes = scenes.OrderByDescending(scene => scene.LastUsed);
-        foreach (var scene in scenes)
-            Cards.Add(new SceneCard(scene));
+    private void SceneService_Changed(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(LoadCards);
 
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasScenes)));
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEmpty)));
-    }
-
-    private void RefreshSubscriptionCards() => DispatcherQueue.TryEnqueue(() =>
-    {
-        RefreshCards();
-        UpdateEmptyActions();
-    });
-
-    private void RefreshCards()
-    {
-        foreach (var card in Cards)
-            card.Refresh();
-    }
+    private void Configuration_Saved(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(LoadCards);
 
     private void Session_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
-            case nameof(Session.State):
             case nameof(Session.ActiveScene):
+            case nameof(Session.State):
+            case nameof(Session.Elapsed):
+            case nameof(Session.Latency):
+            case nameof(Session.LatencyTesting):
+            case nameof(Session.NatResult):
+            case nameof(Session.NatTesting):
+            case nameof(Session.Progress):
+            case nameof(Session.ErrorMessage):
+            case nameof(Session.TotalBytes):
+            case nameof(Session.BytesPerSecond):
+            case nameof(Session.TrafficAvailable):
                 RefreshCards();
                 break;
-            case nameof(Session.ErrorMessage):
-                UpdateAlerts();
-                break;
             case nameof(Session.RateHistory):
+                DrawSparkline();
+                break;
+            case nameof(Session.LatencyHistory):
                 DrawSparkline();
                 break;
         }
@@ -137,235 +127,218 @@ public sealed partial class ScenesPage : Page, INotifyPropertyChanged
             points.Add(new Point(i * Sparkline.Width / (history.Length - 1), Sparkline.Height - 2 - history[i] / max * (Sparkline.Height - 4)));
 
         Sparkline.Points = points;
+
+        var latencyHistory = Session.LatencyHistory.ToArray();
+        var measured = latencyHistory.Where(latency => latency.HasValue && latency.Value >= 0).Select(latency => (double)latency!.Value).ToArray();
+        if (measured.Length < 2)
+        {
+            LatencySparkline.Points = new PointCollection();
+            return;
+        }
+
+        var latencyMax = Math.Max(measured.Max(), 1);
+        var latencyPoints = new PointCollection();
+        var lastLatency = 0d;
+        for (var i = 0; i < latencyHistory.Length; i++)
+        {
+            if (latencyHistory[i] is { } latency && latency >= 0)
+                lastLatency = latency;
+            latencyPoints.Add(new Point(i * LatencySparkline.Width / (latencyHistory.Length - 1), LatencySparkline.Height - 2 - lastLatency / latencyMax * (LatencySparkline.Height - 4)));
+        }
+
+        LatencySparkline.Points = latencyPoints;
     }
 
-    #region Status card
-
-    public Style PowerButtonStyle(State state) =>
-        (Style)Application.Current.Resources[state is State.Started or State.Starting ? "NetchPowerButtonActive" : "DefaultButtonStyle"];
-
-    public bool CanUsePower(bool busy, bool hasScenes) => !busy && hasScenes;
-
-    public string PowerLabel(State state) => i18N.Translate(state == State.Started ? "Stop" : "Start");
-
-    public string Headline(State state, Scene? scene) =>
-        state is State.Waiting or State.Stopped || scene == null ? i18N.Translate("Not connected") : scene.Name;
-
-    public string Subline(State state, Scene? scene, TimeSpan elapsed, string? progress)
+    private void LoadCards()
     {
-        if (scene == null || state is State.Waiting or State.Stopped)
-            return i18N.Translate("Click a scene to connect");
+        if (Cards.Count == SceneService.Scenes.Count && SceneService.Scenes.Select(scene => scene.Id)
+                .SequenceEqual(Cards.Select(card => card.Scene.Id)))
+        {
+            RefreshCards();
+            return;
+        }
 
-        if (state != State.Started)
-            return progress ?? i18N.Translate(state.ToString());
-
-        var modes = SceneService.FindModes(scene);
-        var server = SceneService.FindServer(scene);
-        return string.Join(" · ",
-            modes.Count == 0 ? "—" : Format.ModeTypesSummary(modes, longName: modes.Count == 1),
-            server == null ? "—" : Format.NodeName(server),
-            i18N.TranslateFormat("Running for {0}", Format.Elapsed(elapsed)));
+        Cards.Clear();
+        var scenes = SortByRecent.IsChecked == true
+            ? SceneService.Scenes.OrderByDescending(scene => scene.LastUsed ?? DateTime.MinValue)
+            : SceneService.Scenes;
+        foreach (var scene in scenes)
+            Cards.Add(new SceneCard(scene, Session));
+        RefreshCards();
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasScenes)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsEmpty)));
     }
 
-    public string LatencyText(int? latency, bool testing) =>
-        testing ? "…" : latency is { } ms ? $"{ms} ms" : i18N.Translate("Timeout");
-
-    public string NatText(string? result, bool testing) => testing ? "…" : Format.Nat(result);
-
-    public string NatTip(string? result) =>
-        Format.NatFailed(result) ? $"{result}\n{i18N.Translate("Test again")}" : i18N.Translate("Test again");
-
-    public string TotalText(ulong totalBytes) => Format.Bytes(totalBytes);
-
-    public bool HasText(string? text) => !string.IsNullOrEmpty(text);
-
-    private void Tray_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void RefreshCards()
     {
-        if (e.PropertyName == nameof(Tray.HotkeyConflicts))
-            UpdateAlerts();
+        foreach (var card in Cards)
+            card.Refresh();
     }
 
-    private void UpdateAlerts() =>
-        Alerts.Visibility = HasText(Session.ErrorMessage) || HasText(Tray.HotkeyConflicts) ? Visibility.Visible : Visibility.Collapsed;
+    private void RefreshSubscriptionCards()
+    {
+        foreach (var card in Cards)
+            card.Refresh();
+    }
 
-    public string HotkeyConflictText(string conflicts) => i18N.TranslateFormat("These hotkeys are already in use and do not work: {0}", conflicts);
+    private async void UpdateRulesNotice()
+    {
+        var hasRules = Global.Settings.Server.Any(server => server is SubscriptionServer);
+        if (hasRules && RulesNotice.Visibility == Visibility.Collapsed && await RuleDownloadChecker.IsDownloadedAsync() == false)
+        {
+            RulesNotice.Visibility = Visibility.Visible;
+            RulesNoticeText.Text = Helpers.Ui.T("A subscription needs the rule files. Download them to enable its nodes.",
+                "订阅需要规则文件，下载后才能启用其节点。");
+        }
+        else if (!hasRules)
+        {
+            RulesNotice.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private static bool HasText(string? text) => !string.IsNullOrWhiteSpace(text);
+
+    private static bool CanUsePower(bool isBusy, bool hasScenes) => !isBusy && hasScenes;
+
+    private static string Headline(State state, Scene? scene) => state switch
+    {
+        State.Started => Helpers.Ui.T($"Running: {scene?.Name}", $"运行中：{scene?.Name}"),
+        State.Starting => Helpers.Ui.T("Starting…", "正在启动…"),
+        State.Stopping => Helpers.Ui.T("Stopping…", "正在停止…"),
+        _ => Helpers.Ui.T("Ready", "就绪"),
+    };
+
+    private static string Subline(State state, Scene? scene, TimeSpan elapsed, string? progress) => state switch
+    {
+        State.Started => Helpers.Ui.T($"{scene?.ModeName} · {elapsed:hh\\:mm\\:ss}", $"{scene?.ModeName} · {elapsed:hh\\:mm\\:ss}"),
+        State.Starting => progress ?? Helpers.Ui.T("Starting the scene…", "正在启动场景…"),
+        State.Stopping => Helpers.Ui.T("Stopping the scene…", "正在停止场景…"),
+        _ => Helpers.Ui.T("Pick a scene to start.", "选择一个场景开始。"),
+    };
+
+    private static string PowerLabel(State state) => state switch
+    {
+        State.Started => Helpers.Ui.T("Stop", "停止"),
+        State.Starting => Helpers.Ui.T("Starting…", "正在启动…"),
+        State.Stopping => Helpers.Ui.T("Stopping…", "正在停止…"),
+        _ => Helpers.Ui.T("Start", "启动"),
+    };
+
+    private static Style PowerButtonStyle(State state) => state switch
+    {
+        State.Started => (Style)Application.Current.Resources["NetchPowerOnButtonStyle"],
+        _ => (Style)Application.Current.Resources["NetchPowerOffButtonStyle"],
+    };
+
+    private static string LatencyText(int? latency, bool testing) =>
+        testing ? "…" : latency is { } ms ? $"{ms} ms" : "—";
+
+    private static string NatText(string? result, bool testing) => testing ? "…" : result ?? "—";
+
+    private static string TotalText(ulong bytes) => Format.Bytes(bytes);
+
+    private static string HotkeyConflictText(string? conflicts) => conflicts ?? string.Empty;
+
+    private void ErrorBar_Closed(InfoBar sender, InfoBarClosedEventArgs args) => Session.ErrorMessage = null;
 
     private async void PowerButton_Click(object sender, RoutedEventArgs e)
     {
-        if (Session.IsRunning)
-            await Session.StopAsync();
-        else if (Session.CurrentScene is { } scene)
-            await Session.StartAsync(scene);
+        try
+        {
+            var scene = Session.IsRunning ? Session.ActiveScene : Session.CurrentScene;
+            if (scene == null)
+                return;
+            await Session.ToggleAsync(scene);
+        }
+        catch (Exception ex)
+        {
+            Session.ErrorMessage = ex.Message;
+        }
     }
 
     private async void Latency_Click(object sender, RoutedEventArgs e) => await Session.RetestLatencyAsync();
 
     private async void Nat_Click(object sender, RoutedEventArgs e) => await Session.RetestNatAsync();
 
-    private void OpenLogs_Click(object sender, RoutedEventArgs e) => App.MainWindow?.Navigate("Logs", true);
+    private void OpenLogs_Click(object sender, RoutedEventArgs e) =>
+        MainWindow.NavigateTo(typeof(LogsPage));
 
-    private void DownloadRules_Click(object sender, RoutedEventArgs e) => App.MainWindow?.Navigate("Downloads", true);
-
-    private void UpdateRulesNotice()
+    private async void NewScene_Click(object sender, RoutedEventArgs e)
     {
-        RulesNotice.Visibility = Downloads.Rules.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-        var added = Downloads.Rules.Count(rule => rule.Kind == RuleChangeKind.Added);
-        var updated = Downloads.Rules.Count(rule => rule.Kind == RuleChangeKind.Updated);
-        var conflicts = Downloads.Rules.Count(rule => rule.Kind == RuleChangeKind.Conflict);
-        var counts = Ui.TF("{0} new, {1} updated", "{0} 个新增、{1} 个更新", added, updated);
-        if (conflicts > 0)
-            counts += Ui.TF(", {0} conflicts", "、{0} 个冲突", conflicts);
-
-        var months = Downloads.LastRulesSynchronized is { } last ? (int)((DateTimeOffset.Now - last).TotalDays / 30) : 0;
-        var label = string.Equals(Global.Settings.ModeRepository, "netchx/netch", StringComparison.OrdinalIgnoreCase)
-            && Global.Settings.ModeBranch == "v2" && Global.Settings.ModeRepositoryPath == "Storage/mode"
-                ? Ui.T("Bundled mode rules", "内置模式规则")
-                : Ui.T("Mode rules", "模式规则");
-        RulesNoticeText.Text = months > 0
-            ? Ui.TF("{0} were last synced {1} months ago. Remote: {2}.",
-                "{0}已有 {1} 个月未更新，远端有 {2}。", label, months, counts)
-            : Ui.TF("Online mode rules: {0}.", "在线规则库有 {0}。", counts);
+        await EditSceneAsync(null);
     }
 
-    private void OpenWizard_Click(object sender, RoutedEventArgs e) => App.OpenWizard();
-
-    private void ErrorBar_Closed(InfoBar sender, InfoBarClosedEventArgs args) => Session.ErrorMessage = null;
-
-    #endregion
-
-    #region Scene wall
-
-    private async void SceneWall_ItemInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs args)
+    private async void Edit_Click(object sender, RoutedEventArgs e)
     {
-        if (args.InvokedItem is SceneCard card)
-            await Session.ToggleAsync(card.Scene);
+        if ((sender as FrameworkElement)?.Tag is SceneCard card)
+            await EditSceneAsync(card.Scene);
+    }
+
+    private async void Duplicate_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is not SceneCard card)
+            return;
+        var scene = SceneService.Duplicate(card.Scene);
+        await EditSceneAsync(scene);
+    }
+
+    private void Delete_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is SceneCard card)
+            SceneService.Remove(card.Scene);
+    }
+
+    private void Pin_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is SceneCard card)
+            card.TogglePin();
+    }
+
+    private void ChangeNode_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is SceneCard card)
+            MainWindow.NavigateTo(typeof(NodesPage), card.Scene.Id);
     }
 
     private void SortByRecent_Click(object sender, RoutedEventArgs e) => LoadCards();
 
-    private async void NewScene_Click(object sender, RoutedEventArgs e) => await EditSceneAsync(null);
+    private async void ImportSubscription_Click(object sender, RoutedEventArgs e) =>
+        await SubscriptionImportDialog.ShowAsync(App.MainWindow);
 
-    private void ImportSubscription_Click(object sender, RoutedEventArgs e) => App.MainWindow?.Navigate("Nodes", true);
+    private void OpenWizard_Click(object sender, RoutedEventArgs e) =>
+        MainWindow.NavigateTo(typeof(SettingsPage), "wizard");
 
-    private async void Edit_Click(object sender, RoutedEventArgs e) => await EditSceneAsync(CardOf(sender).Scene);
+    private void DownloadRules_Click(object sender, RoutedEventArgs e) =>
+        MainWindow.NavigateTo(typeof(DownloadsPage));
 
-    private async void ChangeNode_Click(object sender, RoutedEventArgs e) => await EditSceneAsync(CardOf(sender).Scene, true);
-
-    private async void Duplicate_Click(object sender, RoutedEventArgs e)
+    private async void SceneWall_ItemInvoked(ItemsView sender, ItemsViewItemInvokedEventArgs args)
     {
-        var scene = CardOf(sender).Scene;
-        var scenes = SceneService.Scenes;
-        scenes.Insert(scenes.IndexOf(scene) + 1, scene.Duplicate(i18N.TranslateFormat("{0} (copy)", scene.Name)));
-        LoadCards();
-        await Configuration.SaveAsync();
-    }
-
-    private async void Pin_Click(object sender, RoutedEventArgs e)
-    {
-        var card = CardOf(sender);
-        card.Scene.PinnedToTray = !card.Scene.PinnedToTray;
-        card.Refresh();
-        await Configuration.SaveAsync();
-    }
-
-    private async void Delete_Click(object sender, RoutedEventArgs e)
-    {
-        var scene = CardOf(sender).Scene;
-        var confirm = new ContentDialog
-        {
-            Title = i18N.TranslateFormat("Delete scene \"{0}\"?", scene.Name),
-            PrimaryButtonText = i18N.Translate("Delete"),
-            CloseButtonText = i18N.Translate("Cancel"),
-            DefaultButton = ContentDialogButton.Close
-        };
-        if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary)
+        if (args.InvokedItem is not SceneCard card)
             return;
-
-        if (Session.ActiveScene == scene && Session.IsRunning)
-            await Session.StopAsync();
-
-        SceneService.Scenes.Remove(scene);
-        LoadCards();
-        await Configuration.SaveAsync();
-    }
-
-    private async Task EditSceneAsync(Scene? scene, bool changeNode = false)
-    {
-        var oldModeIds = scene?.GetEffectiveModeIds().ToArray() ?? Array.Empty<string>();
-        var oldServer = scene?.ServerId;
-
-        var dialog = new SceneEditorDialog(scene, changeNode);
-        dialog.PrimaryButtonClick += async (_, args) =>
-        {
-            var deferral = args.GetDeferral();
-            try
-            {
-                var apply = dialog.ViewModel.CaptureEdits();
-                var draft = scene == null ? new Scene() : new Scene { Id = scene.Id, LastUsed = scene.LastUsed, HotRuleModeId = scene.HotRuleModeId };
-                apply(draft);
-                var settings = Global.Settings.ShallowCopy();
-                settings.Scenes = SceneService.Scenes.Select(item => item == scene ? draft : item).ToList();
-                if (scene == null)
-                    settings.Scenes.Add(draft);
-
-                await Configuration.SaveAsync(settings, throwOnError: true);
-                if (scene == null)
-                    SceneService.Scenes.Add(draft);
-                else
-                    apply(scene);
-            }
-            catch
-            {
-                args.Cancel = true;
-                dialog.ShowSaveError(Ui.T("Could not save the scene. Check the configuration file and try again.",
-                    "无法保存场景，请检查配置文件后重试。"));
-            }
-            finally
-            {
-                deferral.Complete();
-            }
-        };
-        Tray.UnregisterHotkeys();
-        ContentDialogResult result;
         try
         {
-            SceneSurface.Opacity = 0;
-            result = await ShowDialogAsync(dialog);
+            await Session.ToggleAsync(card.Scene);
         }
-        finally
+        catch (Exception ex)
         {
-            SceneSurface.Opacity = 1;
-            Tray.RegisterHotkeys();
+            Session.ErrorMessage = ex.Message;
         }
-
-        if (dialog.ModeToOpen != null)
-        {
-            App.MainWindow?.Navigate("Modes", dialog.ModeToOpen);
-            return;
-        }
-
-        if (result != ContentDialogResult.Primary)
-            return;
-
-        LoadCards();
-
-        // A changed node or mode only takes effect on a restart; do it for the running scene.
-        if (scene != null && Session.IsRunning && Session.ActiveScene == scene &&
-            (!oldModeIds.SequenceEqual(scene.GetEffectiveModeIds(), StringComparer.OrdinalIgnoreCase) || scene.ServerId != oldServer))
-            await Session.StartAsync(scene);
     }
 
-    private Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
+    private async Task EditSceneAsync(Scene? scene)
     {
-        dialog.XamlRoot = XamlRoot;
-        // Dialogs live in the popup layer and do not inherit the theme set on the window content.
-        dialog.RequestedTheme = ((FrameworkElement)XamlRoot.Content).RequestedTheme;
-        dialog.Style ??= (Style)Application.Current.Resources["DefaultContentDialogStyle"];
-        return dialog.ShowAsync().AsTask();
+        var dialog = new SceneDialog(scene);
+        if (await dialog.ShowAsync(App.MainWindow) != ContentDialogResult.Primary)
+            return;
+
+        var result = dialog.Result;
+        if (result == null)
+            return;
+
+        SceneService.Save(result);
+        if (result.ModeIds.Count > 1)
+            SceneService.SaveModeOrder(result);
+        if (scene == null)
+            MainWindow.NavigateTo(typeof(ScenesPage));
     }
-
-    private static SceneCard CardOf(object sender) => (SceneCard)((FrameworkElement)sender).Tag;
-
-    #endregion
 }
