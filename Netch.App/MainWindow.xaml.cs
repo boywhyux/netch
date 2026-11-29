@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Netch.App.Pages;
 using Netch.App.Helpers;
 using Netch.Enums;
+using Netch.Utils;
 using Windows.Graphics;
 using Windows.UI;
 using Windows.Win32;
