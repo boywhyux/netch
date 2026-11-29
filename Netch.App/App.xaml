@@ -323,6 +323,11 @@
                 <Setter Property="Padding" Value="12,4" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
+    <Style x:Key="NetchLogRow" TargetType="ListViewItem">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
             <Style x:Key="NetchDangerMenuItem" TargetType="MenuFlyoutItem">
                 <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
             </Style>
