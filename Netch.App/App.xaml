@@ -192,8 +192,7 @@
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="16" />
                 <Setter Property="Shadow" Value="{ThemeResource NetchCardShadow}" />
-                <Setter Property="Translation" Value="0,0,8" />
-            </Style>
+                </Style>
 
             <!-- 运行态电源按钮: 渐变底、白字 -->
             <Style x:Key="NetchPowerButtonActive" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
