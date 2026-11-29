@@ -39,6 +39,11 @@ public partial class App : Application
             if (e.PropertyName == nameof(Session.State) && Session.Current.IsRunning && Global.Settings.MinimizeWhenStarted)
                 HideToTray();
         };
+        // Prototype default is dark: Theme still at the factory default (System) means
+        // no theme choice has been saved yet, so default to Dark. A saved Light/Dark
+        // choice is left untouched, and the title-bar toggle can still switch to Light.
+        if (Global.Settings.Theme == AppTheme.System)
+        Global.Settings.Theme = AppTheme.Dark;
 
         MainWindow = new MainWindow();
         Tray.Current.Initialize();
