@@ -60,7 +60,7 @@ public sealed partial class ModesPage : Page
         _batchBar.Margin = new Thickness(0, 10, 0, 0);
         _batchBar.Visibility = Visibility.Collapsed;
 
-        _modes.ItemContainerStyle = Resource<Style>("NetchSelectableRow");
+        _modes.ItemContainerStyle = Resource<Style>("NetchCompactRow");
         _modes.SelectionChanged += (_, _) =>
         {
             if (!_suppressSelectionChanged)
