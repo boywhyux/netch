@@ -274,10 +274,10 @@ internal sealed class WelcomeWindow : Window
             var circle = new Border
             {
                 Style = Resource<Style>(i < _step ? "NetchStepDone" : i == _step ? "NetchStepCurrent" : "NetchStep"),
-                Width = 24, Height = 24, Child = badge
+                Width = 28, Height = 28, Child = badge
             };
             var label = Row(circle, Text(names[i], 14, i == _step, secondary: i > _step));
-            label.Spacing = 8;
+            label.Spacing = 12;
 
             if (i < _step)
             {
@@ -890,7 +890,7 @@ internal sealed class WelcomeWindow : Window
         var button = new Button
         {
             Content = content,
-            Style = Resource<Style>(active ? "NetchWizardOptionCardActive" : "NetchWizardOptionCard")
+            Style = Resource<Style>(active ? "NetchWizardOptionCardActive" : "NetchWizardOptionCard"), Padding = new Thickness(16)
         };
         AutomationProperties.SetName(button, $"{title} · {subtitle}");
         button.Click += (_, _) => onClick();
@@ -1227,7 +1227,7 @@ internal sealed class WelcomeWindow : Window
         var previewMain = TwoColumns(badge, Stack(_previewName, _previewSummary), GridLength.Auto, 12);
         var previewCard = new Border
         {
-            Style = Resource<Style>("NetchWizardPreviewCard"),
+            Style = Resource<Style>("NetchWizardPreviewCard"), Padding = new Thickness(16),
             Child = Split(previewMain, _previewDelay, 12)
         };
 
